@@ -3,9 +3,10 @@ export type DateMode = 'full' | 'month';
 
 export interface PhotoItem {
   id: string;
-  dataUrl: string; // Base64 compressed image (max 1440px)
+  dataUrl: string; // Base64 compressed image (max 1000px)
   timestamp?: string; // Captured date/time if recorded
   fitMode?: PhotoFitMode; // Per-photo override: 'fill' = sesuaikan kotak, 'original' = sesuai aslinya
+  sourceIdentifier?: string; // Native MediaAsset identifier to temporarily hide already-inputted photos
 }
 
 export interface UnitRow {

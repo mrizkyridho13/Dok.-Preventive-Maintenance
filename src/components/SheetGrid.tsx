@@ -6,6 +6,7 @@ interface SheetGridProps {
   sheet: Sheet;
   showLabels: boolean;
   globalFitMode: PhotoFitMode;
+  usedMediaIdentifiers?: Set<string>;
   onUpdateRow: (
     rowIndex: number,
     field: 'beforePhoto' | 'afterPhoto' | 'beforeCaption' | 'afterCaption',
@@ -18,6 +19,7 @@ export const SheetGrid: React.FC<SheetGridProps> = ({
   sheet,
   showLabels,
   globalFitMode,
+  usedMediaIdentifiers,
   onUpdateRow,
   onCopyCaptionToRight,
 }) => {
@@ -61,6 +63,7 @@ export const SheetGrid: React.FC<SheetGridProps> = ({
               caption={row.beforeCaption}
               showLabel={showLabels}
               globalFitMode={globalFitMode}
+              usedMediaIdentifiers={usedMediaIdentifiers}
               onUpdatePhoto={(photo) => onUpdateRow(rIdx, 'beforePhoto', photo)}
               onUpdateCaption={(caption) => onUpdateRow(rIdx, 'beforeCaption', caption)}
               onCopyToRight={() => onCopyCaptionToRight(rIdx)}
@@ -75,6 +78,7 @@ export const SheetGrid: React.FC<SheetGridProps> = ({
               caption={row.afterCaption}
               showLabel={showLabels}
               globalFitMode={globalFitMode}
+              usedMediaIdentifiers={usedMediaIdentifiers}
               onUpdatePhoto={(photo) => onUpdateRow(rIdx, 'afterPhoto', photo)}
               onUpdateCaption={(caption) => onUpdateRow(rIdx, 'afterCaption', caption)}
             />

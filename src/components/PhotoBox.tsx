@@ -28,6 +28,7 @@ interface PhotoBoxProps {
   caption: string;
   showLabel: boolean;
   globalFitMode: PhotoFitMode;
+  usedMediaIdentifiers?: Set<string>;
   onUpdatePhoto: (photo?: PhotoItem) => void;
   onUpdateCaption: (caption: string) => void;
   onCopyToRight?: () => void;
@@ -47,6 +48,7 @@ export const PhotoBox: React.FC<PhotoBoxProps> = ({
   caption,
   showLabel,
   globalFitMode,
+  usedMediaIdentifiers,
   onUpdatePhoto,
   onUpdateCaption,
   onCopyToRight,
@@ -119,7 +121,10 @@ export const PhotoBox: React.FC<PhotoBoxProps> = ({
     }
   };
 
-  const applyAlreadyCompressedPhoto = (compressedDataUrl: string) => {
+  const applyAlreadyCompressedPhoto = (
+    compressedDataUrl: string,
+    sourceIdentifier?: string
+  ) => {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(25);
     }
@@ -128,6 +133,7 @@ export const PhotoBox: React.FC<PhotoBoxProps> = ({
       dataUrl: compressedDataUrl,
       timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       fitMode: photo?.fitMode,
+      sourceIdentifier,
     });
     setShowActionMenu(false);
     setConfirmDelete(false);
@@ -673,7 +679,10 @@ export const PhotoBox: React.FC<PhotoBoxProps> = ({
       {/* Custom In-App Local Gallery Modal (Android Native) */}
       <LocalGalleryModal
         isOpen={showLocalGallery}
-        onSelectPhoto={(compressedDataUrl) => applyAlreadyCompressedPhoto(compressedDataUrl)}
+        usedMediaIdentifiers={usedMediaIdentifiers}
+        onSelectPhoto={(compressedDataUrl, sourceIdentifier) =>
+          applyAlreadyCompressedPhoto(compressedDataUrl, sourceIdentifier)
+        }
         onFallbackFilePicker={() => {
           void handleFilePickerFallback();
         }}

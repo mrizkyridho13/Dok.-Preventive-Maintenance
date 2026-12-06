@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Media, MediaAsset } from '@capacitor-community/media';
@@ -280,6 +280,7 @@ export default function App() {
         id: `p-${Date.now()}`,
         dataUrl: compressedDataUrl,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        sourceIdentifier: pendingAutoCapture.asset.identifier,
       };
 
       setSheets((prevSheets) =>
@@ -341,6 +342,22 @@ export default function App() {
   };
 
   useBackHandler(Boolean(pendingAutoCapture), handleDismissAutoCapture, 30);
+
+  // Track all gallery photo identifiers currently inputted across all sheets
+  const usedMediaIdentifiers = useMemo(() => {
+    const used = new Set<string>();
+    sheets.forEach((sheet) => {
+      sheet.rows.forEach((row) => {
+        if (row.beforePhoto?.sourceIdentifier) {
+          used.add(row.beforePhoto.sourceIdentifier);
+        }
+        if (row.afterPhoto?.sourceIdentifier) {
+          used.add(row.afterPhoto.sourceIdentifier);
+        }
+      });
+    });
+    return used;
+  }, [sheets]);
 
   // Active Sheet safe getter
   const currentSheet = sheets[activeSheetIndex] || sheets[0];
@@ -656,6 +673,7 @@ export default function App() {
             sheet={currentSheet}
             showLabels={meta.showBeforeAfterLabels}
             globalFitMode={meta.photoFitMode || 'original'}
+            usedMediaIdentifiers={usedMediaIdentifiers}
             onUpdateRow={handleUpdateRow}
             onCopyCaptionToRight={handleCopyCaptionToRight}
           />
